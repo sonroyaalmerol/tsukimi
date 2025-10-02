@@ -1248,8 +1248,21 @@ impl MPVPage {
     }
 
     #[template_callback]
-    fn left_click_cb(&self) {
-        self.imp().video.pause();
+    fn left_click_cb(&self, gesture: &gtk::GestureClick, _n_press: i32, _x: f64, _y: f64) {
+        let is_touch = gesture
+            .device()
+            .map(|d| d.source() == gtk::gdk::InputSource::Touchscreen)
+            .unwrap_or(false);
+
+        if is_touch {
+            let revealed = self.toolbar_revealed();
+            self.set_reveal_overlay(!revealed);
+            if !revealed {
+                self.reset_fade_timeout();
+            }
+        } else {
+            self.imp().video.pause();
+        }
     }
 
     #[template_callback]
