@@ -1248,8 +1248,18 @@ impl MPVPage {
     }
 
     #[template_callback]
-    fn left_click_cb(&self) {
-        self.imp().video.pause();
+    fn left_click_cb(&self, gesture: &gtk::GestureClick) {
+        let sequence = gesture.current_sequence();
+        
+        if sequence.is_some() {
+            let revealed = self.toolbar_revealed();
+            self.set_reveal_overlay(!revealed);
+            if !revealed {
+                self.reset_fade_timeout();
+            }
+        } else {
+            self.imp().video.pause();
+        }
     }
 
     #[template_callback]
